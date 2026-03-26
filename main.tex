@@ -1,0 +1,763 @@
+\documentclass{beamer}
+
+\usepackage{tikz}
+
+\newcommand{\br}[1]{\mathopen{}\left( #1 \right)}
+\newcommand{\brc}[1]{\mathopen{}\left\{ #1 \right\}}
+\newcommand{\spr}[1]{\mathopen{}\left| #1 \right|}
+\newcommand{\fl}[1]{\mathopen{}\left\lfloor #1 \right\rfloor}
+\newcommand{\cl}[1]{\mathopen{}\left\lceil #1 \right\rceil}
+\newcommand{\angl}[1]{\mathopen{}\langle #1 \rangle}
+\newcommand{\e}[1]{\exp\left\{ #1 \right\}}
+
+\usetheme{Madrid}
+
+\title{Approximation Algorithms}
+\subtitle{How to cheat cleverly?}
+\author{Michał Szyfelbein}
+\institute{Gdańsk University of Technology, Faculty of Electronics, Telecommunications and Informatics}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+	\titlepage
+\end{frame}
+
+\begin{frame}{Chapters}
+	\tableofcontents
+\end{frame}
+
+\section{Optimization Problems}
+
+\begin{frame}{Definition of an Optimization Problem}
+    \begin{definition}
+        Let $\mathcal{I}$ be a set of \textbf{instances}, and let $S_I$ be the set of \textbf{solutions} for an instance $I \in \mathcal{I}$. Moreover, let $m: S_I \to \mathbb{R}$ be a \textbf{measure function} that assigns a value to each solution. An \textbf{optimization problem} is a problem of finding a solution $s^* \in S_I$ such that $m(s^*)$ is \textbf{optimal} (either \textbf{minimum} or \textbf{maximum}) for a given instance $I$.
+    \end{definition}
+\end{frame}
+
+\begin{frame}{Examples of Optimization Problems}
+    \begin{itemize}
+        \item \textbf{Shortest Path Problem}: Given a graph $G$ and two vertices $s$ and $t$, find the path from $s$ to $t$ with the minimum total weight.
+    \pause
+        \item \textbf{Traveling Salesman Problem (TSP)}: Given a set of cities and the distances between them, find the shortest possible route that visits each city exactly once and returns to the origin city.
+    \pause
+        \item \textbf{Knapsack Problem}: Given a set of items, each with a weight and a value, determine the number of each item to include in a collection so that the total weight is less than or equal to a given limit and the total value is as large as possible.
+    \pause
+        \item \textbf{Vertex Cover Problem}: Given a graph, find the smallest set of vertices such that every edge is incident to at least one vertex in the set.
+    \end{itemize}
+
+\end{frame}
+
+\section{Approximation Algorithms}
+
+\begin{frame}{Definition of an Approximation Algorithm}
+    Most of the optimization problems we encounter are \textbf{NP-hard}. However, we can onften find \textbf{approximate} solutions that are close to the optimal solution in polynomial time.
+    \pause
+    \begin{definition}
+        An \textbf{approximation algorithm} for an optimization problem is an algorithm that produces a solution that is guaranteed to be within a certain factor of the optimal solution. 
+        \begin{itemize}
+            \pause
+            \item \textbf{Additive approximation:} The algorithm guarantees that the solution is within an additive factor of the optimal solution (rarely exist).
+            \pause
+            \item \textbf{Multiplicative approximation:} The algorithm guarantees that the solution is within a multiplicative factor of the optimal solution.
+        \end{itemize}
+    \end{definition}
+\end{frame}
+
+\begin{frame}{Approximation Ratio}
+    \begin{definition}
+        The \textbf{approximation ratio} of an approximation algorithm is the worst-case guaranteed ratio between the value of the solution produced by the algorithm and the value of the optimal solution. For a minimization problem, if $A(I)$ is the value of the solution produced by the algorithm for instance $I$ and $OPT(I)$ is the value of the optimal solution, then the approximation ratio $r$ is defined as:
+        \pause
+        \[
+        APP\br{A} = \sup_{I} \frac{A(I)}{OPT(I)}
+        \]
+        For a maximization problem, is defined as:
+        \[
+        APP\br{A} = \sup_{I} \frac{OPT(I)}{A(I)}
+        \]
+    \end{definition}
+    
+\end{frame}
+
+\begin{frame}{Approximability of Optimization Problems}
+    Not all optimization problems are equally approximable. Some problems can be approximated arbitrarily closely, while others have no approximation algorithms with any provable guarantees unless \textbf{P=NP}. We can classify the multiplicative approximation algorithms for minimization problems into five categories:
+    \pause
+    \begin{itemize}
+        \item Approximable within \textbf{arbitrary precision}, i. e. for every $\epsilon > 0$, there exists a polynomial time $(1 + \epsilon)$-approximation algorithm.
+        \pause
+        \item Approximable within a \textbf{constant factor}, i. e. there exists a polynomial time $c$-approximation algorithm for some $c > 1$.
+        \pause
+        \item Approximable within a \textbf{polylogarithmic factor}, i. e. there exists a polynomial time $O(\log^c n)$-approximation algorithm for some $c > 0$.
+        \pause
+        \item Approximable within a \textbf{polynomial factor}, i. e. there exists a polynomial time $O(n^c)$-approximation algorithm for some $c > 0$.
+        \pause
+        \item \textbf{Not approximable}, i. e. there is no polynomial time $f(n)$-approximation algorithm for any computable function $f(n)$.
+    \end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Approximation Scheme}
+    An \textbf{approximation scheme} is a family of algorithms $\{A_\epsilon\}$ such that for every $\epsilon > 0$, $A_\epsilon$ is a $(1 + \epsilon)$-approximation algorithm for a minimization problem (or a $(1 - \epsilon)$-approximation algorithm for a maximization problem). We classify approximation schemes based on their running time:
+    \pause
+    \begin{itemize}
+        \item \textbf{FPTAS} (Fully Polynomial Time Approximation Scheme) is an approximation scheme with running time $\text{poly}\br{n/\epsilon}$
+    \pause
+        \item \textbf{EPTAS} (Efficient Polynomial Time Approximation Scheme) is an approximation scheme with running time $f(1/\epsilon) \cdot \text{poly}(n)$.
+    \pause
+        \item \textbf{PTAS} (Polynomial Time Approximation Scheme) is an approximation scheme with running time $\text{poly}(n)^{f(1/\epsilon)}$.
+    \pause
+        \item \textbf{QPTAS} (Quasi-Polynomial Time Approximation Scheme) is an approximation scheme with running time $\text{poly}(n)^{f(1/\epsilon)\cdot\log^{O(1)} n}$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Most important issue: lower and upper bounds}
+    We want to \textbf{compare} the cost of the solution produced by the approximation algorithm with the cost of the optimal solution. However, computing the value of $OPT(I)$ is essentially as hard as solving the optimization problem itself. Therefore, we need to find a \textbf{lower bound} on the optimal solution that can be computed efficiently and an \textbf{upper bound} on the solution produced by the approximation algorithm. We have:
+    \pause
+    \[
+    APP\br{A} = \sup_{I} \frac{A(I)}{OPT(I)} = \frac{UB\br{I}}{LB\br{I}}
+    \]
+
+\end{frame} 
+
+\section{Additive Approximation: Graph Coloring}
+
+\begin{frame}{Graph coloring}
+    \begin{definition}
+        Given a graph $G=\br{V, E}$ find a \textbf{proper coloring of vertices} of $G$ with the minimum number of colors, i. e. assign a color to each vertex such that no two adjacent vertices share the same color and the total number of colors used is minimized.
+    \end{definition}
+    \pause
+    \begin{definition}
+        Given a graph $G=\br{V, E}$ find a \textbf{proper coloring of edges} of $G$ with the minimum number of colors, i. e. assign a color to each edge such that no two adjacent edges share the same color and the total number of colors used is minimized.
+    \end{definition}
+    
+\end{frame}
+\begin{frame}{1-additive approximation for Graph Coloring}
+    For vertex coloring of planar graphs the algorithm is as follows:
+    \begin{enumerate}
+        \item If $G$ consists of singletons color them with color $1$.
+        \item Otherwise, if $G$ is bipartite color it with colors $1$ and $2$ (this can be done in linear time using BFS or DFS).
+        \item Otherwise, use the algorithm from 4-color theorem to color $G$ with colors $1$, $2$, $3$, and $4$.
+    \end{enumerate}
+    \pause
+    For edge coloring the algorithm is a direct consequence of Vizing's theorem, which states that the chromatic index of a graph is either $\Delta$ or $\Delta + 1$, where $\Delta$ is the maximum degree of the graph. Since the proof is constructive we can color the edges of $G$ with at most $\Delta + 1$ colors, which gives us a 1-additive approximation algorithm for edge coloring.
+
+\end{frame}
+
+\section{Obtaining Lower Bounds: Vertex Cover}
+
+\begin{frame}{Vertex Cover Problem}
+    \begin{definition}
+        Given a graph $G = (V, E)$, a \textbf{vertex cover} is a subset of vertices $C \subseteq V$ such that for every edge $(u, v) \in E$, at least one of $u$ or $v$ is in $C$. The \textbf{vertex cover problem} is to find the vertex cover of minimum size.
+    \end{definition}
+
+
+\end{frame}
+
+\begin{frame}{Lower Bound for Vertex Cover}
+    We can obtain a lower bound on the size of the minimum vertex cover by finding a \textbf{maximal matching} in the graph. A \textbf{matching} is a set of edges $M \subseteq E$ such that no two edges in $M$ share a common vertex. A \textbf{maximal matching} is a matching that cannot be extended by adding an edge.
+
+    \pause
+    Observe that the size of maximal matching $M$ is a lower bound on the size of the minimum vertex cover $C^*$, because each edge in $M$ must be covered by at least one vertex in $C^*$. Therefore, we have:
+    \[
+|C^*| \geq |M|
+    \]
+    
+\end{frame}
+
+\begin{frame}{2-approximation algorithm for Vertex Cover}
+    The algorithm is simple: we find a \textbf{maximal matching} $M$ and output the set of matched vertices.
+
+    \pause
+    Observe that no edge can be uncovered by the output set, otherwise, such an edge could be added to the matching $M$, which contradicts the maximality of $M$. Therefore, the output set is a vertex cover. Moreover, the size of the output set is at most $2|M|$, because each edge in $M$ can contribute at most two vertices to the output set. Therefore, we have:
+    \[
+    APP\br{A}\leq \frac{2|M|}{|M|} = 2
+    \]
+    
+\end{frame}
+
+\begin{frame}{3 questions}
+    \begin{enumerate}
+        \item Can the approximation guarantee of the algorithm be improved by better analysis?
+    \pause
+        \item Can we use the lower bound to design a better approximation algorithm?
+    \pause
+        \item Can we find a better lower bound that can be used to design a better approximation algorithm?
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Question 1: NO}
+    \centering
+    \begin{tikzpicture}[scale=1.2, transform shape, every node/.style={font=\small}]
+        % Left part U = {u_1, ..., u_n}
+        \node[circle, fill, inner sep=1.8pt, label=left:$u_1$] (u1) at (0, 2) {};
+        \node[circle, fill, inner sep=1.8pt, label=left:$u_2$] (u2) at (0, 1) {};
+        \node at (0, 0.2) {$\vdots$};
+        \node[circle, fill, inner sep=1.8pt, label=left:$u_{n-1}$] (unm1) at (0, -0.6) {};
+        \node[circle, fill, inner sep=1.8pt, label=left:$u_n$] (un) at (0, -1.6) {};
+
+        % Right part V = {v_1, ..., v_n}
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_1$] (v1) at (5, 2) {};
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_2$] (v2) at (5, 1) {};
+        \node at (5, 0.2) {$\vdots$};
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_{n-1}$] (vnm1) at (5, -0.6) {};
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_n$] (vn) at (5, -1.6) {};
+
+        % Representative complete bipartite connections
+        \foreach \u in {u1,u2,unm1,un} {
+            \foreach \v in {v1,v2,vnm1,vn} {
+                \draw[gray!70] (\u) -- (\v);
+            }
+        }
+
+        \node at (2.5, -2.4) {$K_{n,n}$};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Question 2: NO}
+    \centering
+    \begin{tikzpicture}[scale=1.2, transform shape, every node/.style={font=\small}]
+        % Vertices of K_n (schematic)
+        \node[circle, fill, inner sep=1.8pt, label=above:$v_1$] (v1) at (90:2.0) {};
+        \node[circle, fill, inner sep=1.8pt, label=left:$v_2$] (v2) at (162:2.0) {};
+        \node[circle, fill, inner sep=1.8pt, label=left:$v_3$] (v3) at (234:2.0) {};
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_{n-2}$] (vnm2) at (306:2.0) {};
+        \node[circle, fill, inner sep=1.8pt, label=right:$v_{n-1}$] (vnm1) at (18:2.0) {};
+        \node[circle, fill, inner sep=1.8pt, label=below:$v_n$] (vn) at (270:2.0) {};
+
+        \node at (0, 0.2) {$\cdots$};
+
+        % Representative complete connections
+        \foreach \a/\b in {v1/v2,v1/v3,v1/vnm2,v1/vnm1,v1/vn,v2/v3,v2/vnm2,v2/vnm1,v2/vn,v3/vnm2,v3/vnm1,v3/vn,vnm2/vnm1,vnm2/vn,vnm1/vn} {
+            \draw[gray!70] (\a) -- (\b);
+        }
+
+        \node at (0, -2.7) {$K_n$};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Question 3: OPEN/NO}
+
+    Vertex Cover \textbf{cannot} be approximated within a factor of $\sqrt{2}-\epsilon$ for any $\epsilon > 0$ unless \textbf{P=NP}. Subject to a stronger assumption, the \textbf{Unique Games Conjecture}, vertex cover cannot be approximated within a factor of $2-\epsilon$ for any $\epsilon > 0$.
+    
+\end{frame}
+
+\section{Greedy Algorithms: Set Cover}
+
+\begin{frame}{Set Cover}
+    \begin{definition}
+        Given a universe $U$ of $n$ elements and a collection $\mathcal{S}$ of subsets of $U$ and a cost function $c\colon \mathcal{S} \to \mathbb{R}_{\ge 0}$, the \textbf{Set Cover Problem} is to find a minimum cost subcollection of sets $\mathcal{C} \subseteq \mathcal{S}$ such that the union of the sets in $\mathcal{C}$ is equal to $U$.
+    \end{definition}
+\end{frame}
+
+\begin{frame}{$O\br{\log n}$-approximation algorithm for Set Cover}
+    The greedy algorithm for set cover works as follows: we start with an empty set cover $\mathcal{C} = \emptyset$ and at each step, we add to $\mathcal{C}$ the set $S \in \mathcal{S}$ that is most \textbf{cost-effective}, i. e. minimizes $\frac{c(S)}{|S \setminus \mathcal{C}|}$. We repeat this process until all elements in $U$ are covered.
+    
+    \pause
+    Define a \textbf{price} of an element $e$ as the cost-effectiveness of the set that covers $e$ at the step when $e$ is covered for the first time.
+    
+    \pause
+    Number the elements of $U$ in the \textbf{order} they are covered by the greedy algorithm. Let $e_i$ be the $i$-th element in this ordering.
+    
+\end{frame}
+
+\begin{frame}{Bounding the cost}
+    \begin{lemma}
+        For every $k\in \brc{1,\dots, n}$, $\text{price}(e_k) \leq \frac{OPT}{n-k+1}$.
+    \end{lemma}
+    \pause
+    \begin{proof}
+        At any iteration, the leftover sets of the optimal solution cover at least $n-k+1$ uncovered elements. By averaging among these sets there must be one with cost-effectiveness at most $\frac{OPT}{n-k+1}$. Therefore, by \textbf{greedy choice}, the cost-effectiveness of the set chosen at step $k$ is at most $\frac{OPT}{n-k+1}$, which implies that $\text{price}(e_k) \leq \frac{OPT}{n-k+1}$.
+    \end{proof}
+
+    \pause
+    Since the cost of each set picked is distributed among the elements it covers, we have that the total cost of the solution is at most:
+    \[
+    \sum_{k=1}^n \text{price}(e_k) \leq \sum_{k=1}^n \frac{OPT}{n-k+1} = \sum_{k=1}^n \frac{1}{k} \cdot OPT  = O\br{\log n \cdot OPT}
+    \]
+\end{frame}
+
+\begin{frame}{Can we do better?}
+    The \textbf{Set Cover Problem} cannot be approximated within a factor of $(1-\epsilon)\cdot \ln n$ for any $\epsilon > 0$ unless \textbf{P=NP}. Additionally, a tight example for the greedy algorithm is known:
+
+    \vspace{0.6cm}
+    \centering
+    \begin{tikzpicture}[scale=1, transform shape, every node/.style={font=\small}]
+        % outer set of cost 1+epsilon
+        \draw[thin] (0,0) ellipse (3.4 and 0.95);
+
+        % singleton sets
+        \draw[thin] (-2.8,0) ellipse (0.38 and 1.25);
+        \draw[thin] (-0.8,0) ellipse (0.38 and 1.25);
+        \draw[thin] ( 2.8,0) ellipse (0.38 and 1.25);
+
+        % elements
+        \fill (-2.8,0) circle (0.10);
+        \fill (-0.8,0) circle (0.10);
+        \fill ( 2.8,0) circle (0.10);
+
+        % labels
+        \node at (0.9,0) {$\cdots$};
+        \node[below] at (-2.8,-1.35) {$1/n$};
+        \node[below] at (-0.8,-1.35) {$1/(n-1)$};
+        \node[below] at ( 2.8,-1.35) {$1$};
+        \node[right] at (3.6,0) {$1+\epsilon$};
+    \end{tikzpicture}
+\end{frame}
+
+\section{Improving the approximation: Metric TSP}
+
+\begin{frame}{Metric TSP}
+    \begin{definition}
+        Given a complete graph $G = (V, E)$ with a cost function $c\colon E \to \mathbb{R}_{\ge 0}$ that satisfies the triangle inequality, the \textbf{Metric Traveling Salesman Problem} is to find a minimum cost tour that visits each vertex exactly once and returns to the starting vertex.
+    \end{definition}
+    
+\end{frame}
+
+\begin{frame}{2-approximation algorithm for Metric TSP}
+    The algorithm is as follows: find an \textbf{MST} $T$ of the graph $G$, double every edge of $T$ to obtain an \textbf{Eulerian graph}, find an \textbf{Eulerian tour} in this graph, and then output the \textbf{tour} $\mathcal{C}$ that visits vertices of $G$ in the order they are visited in the Eulerian tour (shortcutting over already visited vertices).
+
+    \pause
+    \vspace{0.35cm}
+    \centering
+    \begin{tikzpicture}[scale=0.64, transform shape, every node/.style={font=\scriptsize}]
+        % ---------- STEP 1 ----------
+        \begin{scope}[xshift=0cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a1) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b1) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c1) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d1) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e1) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f1) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g1) at (3.35,1.95) {};
+
+            % Input graph: complete graph K_7 (very light)
+            \foreach \u/\v in {a1/b1,a1/c1,a1/d1,a1/e1,a1/f1,a1/g1,b1/c1,b1/d1,b1/e1,b1/f1,b1/g1,c1/d1,c1/e1,c1/f1,c1/g1,d1/e1,d1/f1,d1/g1,e1/f1,e1/g1,f1/g1} {
+                \draw[gray!30] (\u) -- (\v);
+            }
+
+            % Spanning tree (not a path)
+            \foreach \u/\v in {d1/a1,d1/e1,d1/f1,a1/b1,a1/c1,c1/g1} {
+                \draw[line width=1.1pt, blue!80] (\u) -- (\v);
+            }
+
+            \node at (1.5,-0.95) {1) Spanning tree $T$ in $G$};
+        \end{scope}
+
+        % ---------- STEP 2 ----------
+        \begin{scope}[xshift=5.2cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a2) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b2) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c2) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d2) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e2) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f2) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g2) at (3.35,1.95) {};
+
+            % Tree edges (without explicit doubled-edge drawing)
+            \foreach \u/\v in {d2/a2,d2/e2,d2/f2,a2/b2,a2/c2,c2/g2} {
+                \draw[line width=1.0pt, blue!80] (\u) -- (\v);
+            }
+
+            % Euler tour arrows
+            \draw[->, red!80, line width=0.9pt] (d2) to[bend right=8] (e2);
+            \draw[->, red!80, line width=0.9pt] (e2) to[bend right=18] (d2);
+            \draw[->, red!80, line width=0.9pt] (d2) to[bend left=8] (f2);
+            \draw[->, red!80, line width=0.9pt] (f2) to[bend left=18] (d2);
+            \draw[->, red!80, line width=0.9pt] (d2) to[bend left=8] (a2);
+            \draw[->, red!80, line width=0.9pt] (a2) to[bend right=10] (b2);
+            \draw[->, red!80, line width=0.9pt] (b2) to[bend right=18] (a2);
+            \draw[->, red!80, line width=0.9pt] (a2) to[bend left=10] (c2);
+            \draw[->, red!80, line width=0.9pt] (c2) to[bend left=10] (g2);
+            \draw[->, red!80, line width=0.9pt] (g2) to[bend left=22] (c2);
+            \draw[->, red!80, line width=0.9pt] (c2) to[bend left=18] (a2);
+            \draw[->, red!80, line width=0.9pt] (a2) to[bend left=18] (d2);
+
+            \node at (1.5,-0.95) {2) Euler tour on doubled tree};
+        \end{scope}
+
+        % ---------- STEP 3 ----------
+        \begin{scope}[xshift=10.4cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a3) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b3) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c3) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d3) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e3) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f3) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g3) at (3.35,1.95) {};
+
+            % Returned shortcut tour
+            \draw[->, green!60!black, line width=1.0pt] (a3) -- (b3);
+            \draw[->, green!60!black, line width=1.0pt] (b3) -- (d3);
+            \draw[->, green!60!black, line width=1.0pt] (d3) -- (e3);
+            \draw[->, green!60!black, line width=1.0pt] (e3) -- (f3);
+            \draw[->, green!60!black, line width=1.0pt] (f3) -- (c3);
+            \draw[->, green!60!black, line width=1.0pt] (c3) -- (g3);
+            \draw[->, green!60!black, line width=1.0pt] (g3) -- (a3);
+
+            \node at (1.5,-0.95) {3) Returned tour $\mathcal{C}$};
+        \end{scope}
+    \end{tikzpicture}
+    
+
+    \pause
+    Since an optimal tour without an edge is a spanning tree, $c\br{T}\leq OPT$. Due to shortcutting, by the \textbf{triangle inequality}: $c\br{\mathcal{C}} \leq 2\cdot c\br{T}$.
+\end{frame}
+
+\begin{frame}{Can we do better?}
+    The algorithm is as follows: find an \textbf{MST} $T$ of the graph $G$, find a \textbf{minimum cost perfect matching} $M$ on the odd degree vertices of $T$, combine $T$ and $M$ to obtain an \textbf{Eulerian graph}, find an \textbf{Eulerian tour} in this graph, and then output the \textbf{tour} $\mathcal{C}$ that visits vertices of $G$ in the order they are visited in the Eulerian tour.
+
+    \pause
+    \vspace{0.3cm}
+    \centering
+    \begin{tikzpicture}[scale=0.58, transform shape, every node/.style={font=\scriptsize}]
+        % ---------- STEP 1 ----------
+        \begin{scope}[xshift=0cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a1) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b1) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c1) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d1) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e1) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f1) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g1) at (3.35,1.95) {};
+
+            % Input graph K_7
+            \foreach \u/\v in {a1/b1,a1/c1,a1/d1,a1/e1,a1/f1,a1/g1,b1/c1,b1/d1,b1/e1,b1/f1,b1/g1,c1/d1,c1/e1,c1/f1,c1/g1,d1/e1,d1/f1,d1/g1,e1/f1,e1/g1,f1/g1} {
+                \draw[gray!25] (\u) -- (\v);
+            }
+
+            % MST T
+            \foreach \u/\v in {d1/a1,d1/e1,d1/f1,a1/b1,a1/c1,c1/g1} {
+                \draw[line width=1.1pt, blue!80] (\u) -- (\v);
+            }
+
+            % Matching M on odd-degree vertices: (v2,v5), (v7,v4), (v1,v6)
+            \draw[line width=1.1pt, purple!80!black, dashed] (b1) -- (e1);
+            \draw[line width=1.1pt, purple!80!black, dashed] (g1) -- (d1);
+            \draw[line width=1.1pt, purple!80!black, dashed] (a1) -- (f1);
+
+            \node at (1.5,-0.95) {1) $T$ + matching $M$};
+        \end{scope}
+
+        % ---------- STEP 2 ----------
+        \begin{scope}[xshift=5.2cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a2) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b2) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c2) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d2) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e2) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f2) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g2) at (3.35,1.95) {};
+
+            % Graph T union M
+            \foreach \u/\v in {d2/a2,d2/e2,d2/f2,a2/b2,a2/c2,c2/g2} {
+                \draw[line width=1.0pt, blue!80] (\u) -- (\v);
+            }
+            \draw[line width=1.0pt, purple!80!black, dashed] (b2) -- (e2);
+            \draw[line width=1.0pt, purple!80!black, dashed] (g2) -- (d2);
+            \draw[line width=1.0pt, purple!80!black, dashed] (a2) -- (f2);
+
+            % Euler cycle on T union M: d-e-b-a-f-d-g-c-a-d
+            \draw[->, red!80, line width=0.95pt] (d2) -- (e2);
+            \draw[->, red!80, line width=0.95pt] (e2) -- (b2);
+            \draw[->, red!80, line width=0.95pt] (b2) -- (a2);
+            \draw[->, red!80, line width=0.95pt] (a2) -- (f2);
+            \draw[->, red!80, line width=0.95pt] (f2) -- (d2);
+            \draw[->, red!80, line width=0.95pt] (d2) -- (g2);
+            \draw[->, red!80, line width=0.95pt] (g2) -- (c2);
+            \draw[->, red!80, line width=0.95pt] (c2) -- (a2);
+            \draw[->, red!80, line width=0.95pt] (a2) -- (d2);
+
+            \node at (1.5,-0.95) {2) Euler cycle on $T \cup M$};
+        \end{scope}
+
+        % ---------- STEP 3 ----------
+        \begin{scope}[xshift=10.4cm]
+            \node[circle, fill, inner sep=1.4pt, label=above:$v_1$] (a3) at (1.5,2.25) {};
+            \node[circle, fill, inner sep=1.4pt, label=above left:$v_2$] (b3) at (0.35,2.95) {};
+            \node[circle, fill, inner sep=1.4pt, label=above right:$v_3$] (c3) at (2.75,2.9) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_4$] (d3) at (1.5,1.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below left:$v_5$] (e3) at (0.55,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=below right:$v_6$] (f3) at (2.45,0.15) {};
+            \node[circle, fill, inner sep=1.4pt, label=right:$v_7$] (g3) at (3.35,1.95) {};
+
+            % Returned shortcut tour from Euler order
+            \draw[->, green!60!black, line width=1.0pt] (a3) -- (f3);
+            \draw[->, green!60!black, line width=1.0pt] (f3) -- (d3);
+            \draw[->, green!60!black, line width=1.0pt] (d3) -- (g3);
+            \draw[->, green!60!black, line width=1.0pt] (g3) -- (c3);
+            \draw[->, green!60!black, line width=1.0pt] (c3) -- (d3);
+            \draw[->, green!60!black, line width=1.0pt] (d3) -- (e3);
+            \draw[->, green!60!black, line width=1.0pt] (e3) -- (b3);
+            \draw[->, green!60!black, line width=1.0pt] (b3) -- (a3);
+
+            \node at (1.5,-0.95) {3) Returned tour $\mathcal{C}$};
+        \end{scope}
+    \end{tikzpicture}
+
+    \pause
+    Since an optimal tour is a \textbf{union} of two perfect matchings, the cost of $M$ is at most $\frac{OPT}{2}$. Therefore, $c\br{\mathcal{C}} \leq c\br{T} + c\br{M} \leq OPT + \frac{OPT}{2} = \frac{3}{2} \cdot OPT$.
+\end{frame}
+
+\begin{frame}{Can we do even better?}
+    The best known approximation algorithm for metric TSP has an approximation guarantee of $1.5-\epsilon$ for some $\epsilon > 10^{-36}$, which is a very small improvement over the $3/2$-approximation algorithm.
+\pause
+    It is known that metric TSP cannot be approximated within a factor of 
+    \begin{itemize}
+        \item For \textbf{symmetric} weights: $123/122-\epsilon$ for some $\epsilon > 0$ unless \textbf{P=NP}.
+        \item For \textbf{asymmetric} weights: $75/74-\epsilon$ for some $\epsilon > 0$ unless \textbf{P=NP}.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Can we generalize the approximation to non-metric TSP?}
+    The \textbf{non-metric TSP} cannot be approximated within any factor $\alpha\br{n}$ for any computable function $\alpha\br{n}$ by reduction from \textbf{Hamiltonian Cycle}.
+
+    \begin{definition}
+        The \textbf{Hamiltonian Cycle Problem} is to determine whether a given graph $G$ has a cycle that visits each vertex exactly once.
+    \end{definition}
+    \pause
+
+    \vspace{0.15cm}
+    \centering
+    \begin{tikzpicture}[scale=1.08, transform shape, every node/.style={font=\scriptsize}]
+        % Left: plain Hamiltonian-cycle instance on 5 vertices
+        \begin{scope}[xshift=0cm]
+            \node[circle, fill, inner sep=1.5pt, label=above:$v_1$] (h1) at (1.1,2.1) {};
+            \node[circle, fill, inner sep=1.5pt, label=above right:$v_2$] (h2) at (2.6,1.7) {};
+            \node[circle, fill, inner sep=1.5pt, label=below right:$v_3$] (h3) at (2.3,0.2) {};
+            \node[circle, fill, inner sep=1.5pt, label=below left:$v_4$] (h4) at (0.4,0.15) {};
+            \node[circle, fill, inner sep=1.5pt, label=left:$v_5$] (h5) at (-0.1,1.45) {};
+
+            % Example graph
+            \foreach \u/\v in {h1/h2,h2/h3,h3/h4,h4/h5,h5/h1,h1/h4,h2/h4} {
+                \draw[gray!70] (\u) -- (\v);
+            }
+
+            \node at (1.25,-0.6) {Graph instance for Hamiltonian Cycle};
+        \end{scope}
+
+        \node at (5.0,1.02) {$\Longrightarrow$};
+
+        % Right: TSP reduction instance
+        \begin{scope}[xshift=6.1cm]
+            \node[circle, fill, inner sep=1.5pt, label=above:$v_1$] (t1) at (1.1,2.1) {};
+            \node[circle, fill, inner sep=1.5pt, label=above right:$v_2$] (t2) at (2.6,1.7) {};
+            \node[circle, fill, inner sep=1.5pt, label=below right:$v_3$] (t3) at (2.3,0.2) {};
+            \node[circle, fill, inner sep=1.5pt, label=below left:$v_4$] (t4) at (0.4,0.15) {};
+            \node[circle, fill, inner sep=1.5pt, label=left:$v_5$] (t5) at (-0.1,1.45) {};
+
+            % Complete graph edges with reduction weights
+            \foreach \u/\v in {t1/t2,t2/t3,t3/t4,t4/t5,t5/t1,t1/t4,t2/t4} {
+                \draw[blue!70] (\u) -- (\v);
+            }
+            \foreach \u/\v in {t1/t3,t2/t5,t3/t5} {
+                \draw[gray!55, dashed] (\u) -- (\v);
+            }
+
+            % Sample labels for reduction weights
+            \node[blue!70] at (1.9,2.05) {$1$};
+            \node[blue!70] at (0.95,0.78) {$1$};
+            \node[gray!65] at (1.8,0.78) {$n\alpha(n)+1$};
+            \node[gray!65] at (1.05,1.68) {$n\alpha(n)+1$};
+
+            \node at (1.25,-0.78) {TSP instance: $c(u,v)=1$ or $n\alpha(n)+1$};
+        \end{scope}
+    \end{tikzpicture}
+    
+\end{frame}
+
+\section{Dynamic Programming + Rounding: Knapsack}
+
+\begin{frame}{Knapsack}
+    \begin{definition}
+        Given a set of $n$ items, each with a weight $w_i$ and a value $v_i$, and a knapsack with capacity $W$, the \textbf{Knapsack Problem} is to find a subset of items that maximizes the total value while keeping the total weight within the capacity of the knapsack.
+    \end{definition}
+\end{frame}
+
+\begin{frame}{Pseudopolynomial time algorithm for Knapsack}
+    We can solve the \textbf{Knapsack Problem} using dynamic programming. Let $DP[i][p]$ be the minimum weight of a subset of the first $i$ items that has total value exactly $p$. We can compute $DP[i][p]$ using the following \textbf{recurrence}:
+    \pause
+    \[
+    DP[i][p] = \begin{cases}
+    DP[i-1][p] & \text{if } p < v_i \\
+    \min\brc{DP[i-1][p], DP[i-1][p-v_i] + w_i} & \text{if } p \geq v_i
+    \end{cases}
+    \]
+
+    \pause
+    Let $P = \max_{i=1}^n v_i$. Since the optimal value is at most $P$, we can obtain the optimal solution by choosing $\max_p \{p : DP[n][p] \leq W\}$. This can be done in $O(n^2P)$ time, which is \textbf{pseudopolynomial}.
+    
+\end{frame}
+
+\begin{frame}{FPTAS for Knapsack}
+    The algorithm is as follows:
+    \begin{enumerate}
+        \item Given $\epsilon$, let $K = \frac{\epsilon\cdot P}{n}$.
+        \item For each item $i$, let $v_i' = \fl{\frac{v_i}{K}}$.
+        \item Run the \textbf{pseudopolynomial time algorithm} on the \textbf{modified instance} with values $v_i'$ to obtain a solution $S$ and return $S$ as the output.
+    \end{enumerate}
+    \pause
+    Let $O$ be the optimal set. For each item $i$, we have $v_i' \geq \frac{v_i}{K} - 1$. We have:
+    $$\sum_{i\in O} v_i' \geq \sum_{i\in O} {v_i}/{K} - n = {OPT}/{K} - n.$$ 
+    
+    \pause
+    Therefore:
+    $$
+    \sum_{i\in S} v_i \geq K \cdot \sum_{i\in S} v_i' \geq K \cdot \sum_{i\in O} v_i' \geq OPT - n\cdot K = OPT -\epsilon \cdot P \geq (1-\epsilon) \cdot OPT.
+    $$
+    \pause
+    The running time is $O\br{n^2\cdot P/K}=O\br{n^3/\epsilon}$.
+\end{frame}
+
+\section{Randomized Algorithms: Max Exactly 3-SAT}
+
+\begin{frame}{Max Exactly 3-SAT}
+    \begin{definition}
+        Given a Boolean formula in conjunctive normal form where each clause has exactly three literals, the \textbf{Max Exactly 3-SAT Problem} is to find an assignment to the variables that maximizes the number of satisfied clauses.
+    \end{definition}
+    Example: $(x_1 \lor \lnot x_2 \lor x_3) \land (\lnot x_1 \lor x_2 \lor \lnot x_4) \land (x_1 \lor x_3 \lor \lnot x_4)$.
+\end{frame}
+
+\begin{frame}{Randomized 8/7-approximation algorithm for Max Exactly 3-SAT}
+    The algorithm is as follows: for each $x_i$, independently assign it to be \textbf{true} with probability $1/2$ and \textbf{false} with probability $1/2$.
+    \pause
+    We have: 
+    $$\Pr[\text{clause is satisfied}] = 1 - \Pr[\text{clause is not satisfied}] = 1 - \frac{1}{8} = \frac{7}{8}.$$ 
+    \pause
+
+    Let $X_i$ be the \textbf{indicator random variable} for the event that the $i$-th clause is satisfied. Let $X = \sum_{i=1}^m X_i$. We have:
+    \pause
+    $$\mathbb{E}[X_i] = \Pr[\text{the $i$-th clause is satisfied}] = \frac{7}{8}$$
+    \pause
+    $$\mathbb{E}[X] = \sum_{i=1}^m \mathbb{E}[X_i] = \frac{7}{8} \cdot m.$$ Since the optimal solution can satisfy at most $m$ clauses, $\mathbb{E}[X] \geq \frac{7}{8} \cdot OPT$.
+\end{frame}
+
+\begin{frame}{Derandomization}
+    We can derandomize the algorithm using the method of \textbf{conditional expectations}. Observe that:
+    $$
+    \mathbb{E}[X] = \frac{1}{2} \cdot \mathbb{E}[X \mid x_i = \text{true}] + \frac{1}{2} \cdot \mathbb{E}[X \mid x_i = \text{false}].
+    $$
+    So either $\mathbb{E}[X \mid x_i = \text{true}] \geq \mathbb{E}[X]$ or $\mathbb{E}[X \mid x_i = \text{false}] \geq \mathbb{E}[X]$. 
+    \pause
+    \begin{enumerate}
+        \item \textbf{for} $i\in\brc{1,\dots, n}$:
+        \begin{enumerate}
+            \item Assume $x_i$ is \textbf{true} and compute $\mathbb{E}[X \mid x_i = \text{true}]$.
+            \item Assume $x_i$ is \textbf{false} and compute $\mathbb{E}[X \mid x_i = \text{false}]$.
+            \item Pick the better of the two.
+        \end{enumerate}
+    \end{enumerate}
+
+    \pause
+    To compute $\mathbb{E}[X \mid x_i = \text{true}]$ (or $\mathbb{E}[X \mid x_i = \text{false}]$), temporarily fix the value of $x_i$ and for each clause $C$, add $1$ to the expectation if it is satisfied, otherwise add $1-1/2^k$, where $k$ is the number of not fixed variables in $C$.
+    
+\end{frame}
+\section{Linear Programming + Rounding: Set Cover}
+\begin{frame}{Linear Programming}
+    \begin{definition}
+        A \textbf{linear program} is a continuous optimization problem of the form:
+        \begin{align*}
+            \text{minimize } & c^T x \\
+            \text{subject to } & Ax \geq b \\
+            & x \geq 0
+        \end{align*}
+        where $x$ is a vector of variables, $c$ is a vector of coefficients, $A$ is a matrix of coefficients, and $b$ is a vector of constants.
+    \end{definition}
+    \pause
+    Example:
+    \begin{align*}
+        \text{minimize } & 3x_1 + 2x_2 \\
+        \text{subject to } & x_1 + x_2 \geq 4 \\
+        & 2x_1 + x_2 \geq 5 \\
+        & x_1, x_2 \geq 0
+    \end{align*}
+
+\end{frame}
+
+\begin{frame}{Integer Linear Programming}
+    \begin{definition}
+        An \textbf{integer linear program} is a linear program with the additional constraint that some or all of the variables must take integer values.
+    \end{definition}
+    \pause
+    Example:
+    \begin{align*}
+        \text{minimize } & 3x_1 + 2x_2 \\
+        \text{subject to } & x_1 + x_2 \geq 4 \\
+        & 2x_1 + x_2 \geq 5 \\
+        & x_1, x_2 \in \mathbb{Z}_{\geq 0}
+    \end{align*}
+    \pause
+    Solving \textbf{ILP} is \textbf{NP-hard} in general, but we can solve the \textbf{linear programming relaxation} of any \textbf{ILP} efficiently by dropping the integrality constraints. Observe that since an integral solution is also a feasible solution to the linear programming relaxation, we have $OPT_{LP} \leq OPT$.
+\end{frame}
+
+\begin{frame}{ILP formulation of Set Cover}
+    The \textbf{Set Cover Problem} can be formulated as the following \textbf{ILP}:
+    \begin{align*}
+        \text{minimize } & \sum_{i=1}^m c_i \cdot x_i \\
+        \text{subject to } & \sum_{i: e_j \in S_i} x_i \geq 1, \quad j=1,\dots, n \\
+        & x_i \in \{0,1\}, \quad i=1,\dots, m
+    \end{align*}
+    where $x_i$ is a binary variable indicating whether the set $S_i$ is included in the cover or not. To relax the ILP, we can replace the constraint $x_i \in \{0,1\}$ with $0 \leq x_i \leq 1$ for all $i$.
+    
+\end{frame}
+
+\begin{frame}{A simple rounding algorithm}
+    Let $f$ be the maximum \textbf{frequency} of any element. We show how to obtain an $f$-approximation algorithm for \textbf{Set Cover}. The algorithm is as follows: solve the linear programming relaxation to obtain an optimal solution $x^*$, and then return the sets $S_i$ for which $x_i^* \geq \frac{1}{f}$.
+
+    \pause
+    Consider any element $e_j$. Since $\sum_{i: e_j \in S_i} x_i^* \geq 1$, by averaging there must be at least one set $S_i$ containing $e_j$ such that $x_i^* \geq \frac{1}{f}$. Therefore, the returned sets cover all elements. The cost of the returned sets is at most 
+    $$\sum_{i=1}^m c_i \cdot f \cdot x_i^* =f \cdot \sum_{i=1}^m c_i \cdot x_i^* = f\cdot OPT_{LP} \leq f \cdot OPT.$$
+\end{frame}
+
+
+\begin{frame}{Chernoff bound}
+    \begin{definition}
+        The \textbf{Chernoff bound} is a probabilistic inequality that provides an exponentially decreasing bound on the tail probabilities of sums of independent random variables. It states that for independent random variables $X_1, X_2, \dots, X_n$ taking values in $\{0,1\}$ and $X = \sum_{i=1}^n X_i$, we have:
+        $$\Pr[X \geq (1+\delta)\cdot\mathbb{E}[X]] \leq \br{\frac{e^{\delta}}{(1+\delta)^{1+\delta}}}^{\mathbb{E}[X]}$$
+        for any $\delta > 0$.
+    \end{definition}
+    
+\end{frame}
+
+\begin{frame}{Randomized $O\br{\log n}$-approximation for Set Cover I}
+
+    The algorithm is as follows: Firstly, solve the linear programming relaxation to obtain an optimal solution $x^*$. Then, for each set $S_i$, independently include it in the cover with probability $\min\{1, x_i^* \cdot 2\ln n\}$.
+    \pause
+    Consider any element $e_j$:
+    \begin{align*}
+    \Pr[e_j \text{ is uncovered}] &\leq \prod_{i: e_j \in S_i} (1 - x_i^* \cdot 2\ln n) \leq \prod_{i: e_j \in S_i} e^{-x_i^* \cdot 2\ln n} \\&= e^{-2\ln n \cdot \sum_{i: e_j \in S_i} x_i^*} \leq e^{-2\ln n} = \frac{1}{n^2}.
+    \end{align*}
+    \pause
+    Applying the union bound over all $n$ elements, we have $\Pr[\text{there exists an uncovered element}] \leq \frac{1}{n}$. Therefore, with probability at least $1-\frac{1}{n}$, all elements are covered.
+\end{frame}
+\begin{frame}{Randomized $O\br{\log n}$-approximation for Set Cover II}
+    Let $X_i$ be the \textbf{indicator random variable} for the event that the set $S_i$ is included in the cover. Let $X = \sum_{i=1}^m c_i \cdot X_i$. We have that $\mathbb{E}[X_i] = \min\{1, x_i^* \cdot 2\ln n\} \leq x_i^* \cdot 2\ln n$. Therefore:
+    \pause
+    $$\mathbb{E}[X] = \sum_{i=1}^m c_i \cdot \mathbb{E}[X_i] \leq 2\ln n \cdot \sum_{i=1}^m c_i \cdot x_i^* = 2\ln n \cdot OPT_{LP} \leq 2\ln n \cdot OPT.$$
+    \pause
+    By the Chernoff bound, with $\delta = 2$, we have:
+    \begin{align*}\Pr[X \geq 3\cdot \mathbb{E}[X]] \leq \br{\frac{e}{3^3}}^{\mathbb{E}[X]} \leq \br{\frac{e}{3^3}}^{2\ln n \cdot OPT}< e^{-\ln n \cdot OPT} \leq \frac{1}{n}.
+    \end{align*}
+    \pause
+    Therefore with probability at least $1-\frac{1}{n}$, the cost of the solution is at most $3 \cdot \mathbb{E}[X] \leq 6\ln n \cdot OPT$.
+\end{frame}
+
+\begin{frame}{Summary}
+    \begin{itemize}
+        \item Most of the real-life problems are \textbf{NP-hard} $\to$ most likely no efficient algorithm for solving them optimally.
+        \pause
+        \item \textbf{Approximation algorithms:} efficient algorithms that find near-optimal solutions.
+        \pause
+        \item The techniques we have seen:
+        \begin{itemize}
+            \item \textbf{Lower bounding} using simpler problems: vertex cover, metric TSP,
+            \item \textbf{Greedy algorithms:} Set cover.
+            \item \textbf{Dynamic Programming + Rounding:} Knapsack.
+            \item \textbf{Randomized Algorithms + Derandomization:} Max Exactly 3-SAT.
+            \item \textbf{Linear Programming + Rounding:} Set cover.
+        \end{itemize}
+    \end{itemize}
+    
+\end{frame}
+
+\end{document}
